@@ -22,3 +22,17 @@ variable "prefix" {
   default     = "some-service"
   nullable    = true
 }
+
+#------------- vpc.tf ----------------
+
+variable "subnet_cidrs_public" {
+  description = "Subnet CIDRs for public subnets (length must match configured availability_zones)"
+  default     = []
+  type        = list(string)
+}
+
+variable "subnet_cidrs_private" {
+  description = "Subnet CIDRs for private subnets (length must match configured availability_zones)"
+  default     = []
+  type        = list(string)
+}

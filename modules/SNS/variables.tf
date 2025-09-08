@@ -1,8 +1,31 @@
-variable "name" {
-  type        = string
-  description = "The name of the SNS topic."
-  default     = "Vb-example-sns"
+#--------common variables----------
+
+variable "project_name" {
+  type    = string
+  default = "project"
 }
+
+variable "environment" {
+  type    = string
+  default = "test"
+}
+
+variable "vendor" {
+  type    = string
+  default = "vb"
+}
+
+variable "identifier" {
+  type = string
+}
+
+
+
+# variable "name" {
+#   type        = string
+#   description = "The name of the SNS topic."
+#   default     = "Vb-example-sns"
+# }
 
 variable "display_name" {
   type        = string

@@ -14,9 +14,9 @@
 
 locals {
   ecr_configs = [
-    #---- ECR one start----#
+
     {
-      name = "${var.vendor}-${var.project_name}-${var.prefix}-${var.environment}-one"
+      identifier = "one"
       scan_on_push = false
       image_tag_mutability = "MUTABLE"
       #---- Services specific tags must go here ----#
@@ -24,11 +24,8 @@ locals {
         Purpose = "Test ECR using terraform"
       }
     },
-    #---- ECR one end----#
-
-    #---- ECR two start ----#
     {
-      name = "${var.vendor}-${var.project_name}-${var.prefix}-${var.environment}-two"
+      identifier = "two"
       scan_on_push = true
       image_tag_mutability = "MUTABLE"
       #---- Services specific tags must go here ----#
@@ -36,24 +33,19 @@ locals {
         Purpose = "Test ECR using terraform dummy"
       }
     }
-    #---- ECR two end----#
-    #------ You can add more in the list like below ------#
   ]
 
-  ecr_configs_map = { for idx, config in local.ecr_configs : config.name => config }
+  ecr_configs_map = { for idx, config in local.ecr_configs : idx => config }
 }
 
 module "ecr" {
   for_each     = local.ecr_configs_map
   source       = "../modules/ECR"
-  name         = each.value.name
+  identifier = each.value.identifier
   scan_on_push = each.value.scan_on_push
   tags         = each.value.tags
 }
 
-###-------------- Module outputs --------------###
-# Example
-# module.ecr["name-key"].repository_url
 output "url" {
-  value = module.ecr["vb-test-some-service-demo-one"].repository_url
+  value = module.ecr["0"].repository_url
 }

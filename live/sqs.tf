@@ -17,9 +17,8 @@
 
 locals {
   sqs_configs = [
-    #---- FIFO Queue start ----# EXAMPLE 1
     {
-      name                        = "${var.vendor}-${var.project_name}-${var.prefix}-${var.environment}-queue-one"
+      identifier                        = "one"
       delay_seconds               = 0
       max_message_size            = 262144
       visibility_timeout_seconds  = 120
@@ -29,18 +28,13 @@ locals {
       content_based_deduplication = false
       deadLetterTargetArn         = "arn:aws:sqs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:test.fifo"
       maxReceiveCount             = 1
-
-      #---- Services specific tags must go here ----#
       tags = {
         Purpose = "Test SQS using terraform"
       }
       create_policy = false
     },
-    #---- FIFO Queue end ----#
-
-    #---- Standard Queue start ----# EXAMPLE 2
     {
-      name                        = "${var.vendor}-${var.project_name}-${var.environment}-queue-ten"
+      identifier                        = "two"
       delay_seconds               = 0
       max_message_size            = 262144
       visibility_timeout_seconds  = 120
@@ -50,8 +44,6 @@ locals {
       content_based_deduplication = false
       deadLetterTargetArn         = "arn:aws:sqs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:test.fifo"
       maxReceiveCount             = 1
-
-      #---- Services specific tags must go here ----#
       tags = {
         Purpose = "Test SQS using terraform"
         Other   = "value"
@@ -59,11 +51,8 @@ locals {
 
       create_policy = false
     },
-    #---- Standard Queue end ----#
-
-    #---- Another Standard Queue start ----# EXAMPLE 3
     {
-      name                        = "${var.vendor}-${var.project_name}-${var.prefix}-${var.environment}-queue-two"
+      identifier                        = "three"
       delay_seconds               = 10
       max_message_size            = 131072
       visibility_timeout_seconds  = 60
@@ -75,8 +64,6 @@ locals {
         Purpose = "Test SQS using terraform"
         Other   = "value"
       }
-
-      #---- Policy configs ----#
       create_policy = true
       principals = [{
         type        = "*",
@@ -84,17 +71,15 @@ locals {
       }]
       actions = ["sqs:SendMessage"]
     }
-    #---- Another Standard Queue start ----#
   ]
-
-  sqs_configs_map = { for idx, config in local.sqs_configs : config.name => config }
+  sqs_configs_map = { for idx, config in local.sqs_configs : idx => config }
 }
 
 module "sqs" {
   for_each = local.sqs_configs_map
   source   = "../modules/SQS"
 
-  name                        = each.value.name
+  identifier = each.value.identifier
   delay_seconds               = each.value.delay_seconds
   max_message_size            = each.value.max_message_size
   visibility_timeout_seconds  = each.value.visibility_timeout_seconds
@@ -105,21 +90,31 @@ module "sqs" {
   deadLetterTargetArn         = try(each.value.deadLetterTargetArn, "")
   maxReceiveCount             = try(each.value.maxReceiveCount, 0)
   tags                        = each.value.tags
-
-  ###--- Policy Document configs ---###
   create_policy = each.value.create_policy
   principals    = try(each.value.principals, null)
   actions       = try(each.value.actions, null)
 }
 
-###-------------- Module outputs --------------###
-# Example
-# module.sqs["name-key"].sqs_arn
-output "sqs_arn" {
-  value = module.sqs["Vb-test-demo-queue-ten"].sqs_arn
-}
+# output "sqs_arn" {
+#   value = module.sqs["Vb-test-demo-queue-ten"].arn
+# }
 
-#---------------- Get all ARNs in one ----------------#
 output "sqs_arns" {
   value = { for k, v in module.sqs : k => v.sqs_arn }
+}
+
+output "sqs_ids" {
+  value = { for idx, v in module.sqs : idx => v.sqs_id }
+}
+
+resource "aws_sqs_queue_policy" "test" {
+  queue_url = module.sqs.sqs_ids["0"]
+  policy    = data.aws_iam_policy_document.test.json
+}
+
+data "aws_iam_policy_document" "test" {
+  statement {
+    actions   = ["sqs:SendMessage", "sqs:ReceiveMessage"]
+    resources = ["*"]
+  }
 }

@@ -1,8 +1,31 @@
-variable "name" {
-  type        = string
-  description = "Name of ECR"
-  default     = "test-ecr"
+#--------common variables----------
+
+variable "project_name" {
+  type    = string
+  default = "project"
 }
+
+variable "environment" {
+  type    = string
+  default = "test"
+}
+
+variable "vendor" {
+  type    = string
+  default = "vb"
+}
+
+variable "identifier" {
+  type = string
+}
+
+
+
+# variable "name" {
+#   type        = string
+#   description = "Name of ECR"
+#   default     = "test-ecr"
+# }
 
 variable "scan_on_push" {
   type        = any

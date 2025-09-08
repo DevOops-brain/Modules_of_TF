@@ -1,5 +1,5 @@
 resource "aws_sqs_queue" "this" {
-  name                        = var.fifo_queue == true ? "${var.name}.fifo" : var.name
+  name                        = var.fifo_queue == true ? "${var.vendor}-${var.project_name}-${var.identifier}-${var.environment}-queue.fifo" : "${var.vendor}-${var.project_name}-${var.identifier}-${var.environment}-queue"
   delay_seconds               = var.delay_seconds
   max_message_size            = var.max_message_size
   visibility_timeout_seconds  = var.visibility_timeout_seconds
@@ -8,7 +8,7 @@ resource "aws_sqs_queue" "this" {
   fifo_queue                  = var.fifo_queue
   content_based_deduplication = var.content_based_deduplication
   tags = merge({
-    Name = var.fifo_queue == true ? "${var.name}.fifo" : var.name
+    Name = var.fifo_queue == true ? "${var.vendor}-${var.project_name}-${var.identifier}-${var.environment}-queue.fifo" : "${var.vendor}-${var.project_name}-${var.identifier}-${var.environment}-queue"
   }, var.tags)
 
   ####---------- use if dead letter queue needed ----------####

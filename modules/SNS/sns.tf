@@ -1,8 +1,8 @@
 resource "aws_sns_topic" "topic" {
-  name         = var.name
+  name         = "${var.vendor}-${var.project_name}-${var.identifier}-${var.environment}-sns-topic"
   display_name = var.display_name
   tags = merge({
-    Name = var.name
+    Name = "${var.vendor}-${var.project_name}-${var.identifier}-${var.environment}-sns-topic"
   }, var.tags)
 }
 

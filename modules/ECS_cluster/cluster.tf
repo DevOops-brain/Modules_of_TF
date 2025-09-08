@@ -1,14 +1,14 @@
 #------------------- Cluster Logging configs -------------------#
 resource "aws_cloudwatch_log_group" "cluster_log" {
   count = var.cluster_configuration.execute_command_configuration.logging != "NONE" ? 1 : 0
-  name = "${var.name}-log-group"
+  name = "${var.vendor}-${var.project_name}-${var.identifier}-${var.environment}-log-group"
     tags = merge({
-    Name = "${var.name}-log-group"
+    Name = "${var.vendor}-${var.project_name}-${var.identifier}-${var.environment}-log-group"
   }, var.tags)
 }
 
 resource "aws_ecs_cluster" "ecs_cluster" {
-  name = "${var.name}-cluster"
+  name = "${var.vendor}-${var.project_name}-${var.identifier}-${var.environment}-cluster"
 
   dynamic "configuration" {
     for_each = try([var.cluster_configuration], [])
@@ -38,6 +38,6 @@ resource "aws_ecs_cluster" "ecs_cluster" {
   }
 
   tags = merge({
-    Name = "${var.name}-cluster"
+    Name = "${var.vendor}-${var.project_name}-${var.identifier}-${var.environment}-cluster"
   }, var.tags)
 }

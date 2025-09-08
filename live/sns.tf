@@ -15,53 +15,40 @@
 
 locals {
   sns_configs = [
-    #---- SNS one start ----#
     {
-      name = "${var.vendor}-${var.project_name}-${var.prefix}-${var.environment}-sns"
+      identifier = "one"
       display_name = "Hello! Notification from ${var.project_name}"
       subscription_endpoints = ["aws-team@vebuin.com"]
       protocol = "email"
-
-      #---- Services specific tags must go here ----#
       tags = {
         Purpose = "Test SNS using terraform"
       }
     },
-    #---- SNS one end----#
-
-    #---- SNS two start ----#
     {
-      name = "${var.vendor}-${var.project_name}-${var.prefix}-${var.environment}-sns-two"
+      identifier = "two"
       display_name = "Hello! Notification from ${var.project_name}"
       subscription_endpoints = ["aws-team@vebuin.com"]
       protocol = "email"
-
-      #---- Services specific tags must go here ----#
       tags = {
         Purpose = "Test SNS using terraform"
       }
     }
-    #---- SNS two end----#
-    #------ You can add more in the list like below ------#
   ]
 
-  sns_configs_map = { for idx, config in local.sns_configs : config.name => config }
+  sns_configs_map = { for idx, config in local.sns_configs : idx => config }
 }
 
 module "sns" {
   for_each = local.sns_configs_map
   source   = "../modules/SNS"
 
-  name                   = each.value.name
+  identifier = each.value.identifier
   display_name           = each.value.display_name
   protocol               = try(each.value.protocol, null)
   subscription_endpoints = try(each.value.subscription_endpoints, [])
   tags                   = each.value.tags
 }
 
-###-------------- Module outputs --------------###
-# Example
-# module.sns["name-key"].sns_arn
 output "sns_arn" {
-  value = module.sns["Vb-test-some-service-demo-sns"].topic_arn
+  value = module.sns["0"].topic_arn
 }

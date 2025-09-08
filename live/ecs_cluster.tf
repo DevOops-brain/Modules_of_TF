@@ -16,9 +16,8 @@
 
 locals {
   cluster_configs = [
-    #---- Cluster one ----#
     {
-      name = "${var.vendor}-${var.project_name}-${var.prefix}-${var.environment}-test"
+      identifier = "one"
       cluster_configuration = {
         execute_command_configuration = {
           logging = "DEFAULT"
@@ -28,11 +27,8 @@ locals {
         Purpose = "Test cluster using terraform"
       }
     },
-    #---- Cluster one end----#
-    
-    #---- Cluster one ----#
     {
-      name = "${var.vendor}-${var.project_name}-${var.prefix}-${var.environment}-test2"
+      identifier = "two"
       cluster_configuration = {
         execute_command_configuration = {
           logging = "NONE"
@@ -42,26 +38,20 @@ locals {
         Purpose = "Another Test cluster using terraform"
       }
     }
-    #---- Cluster one end----#
-    
-    #------ You can add more in the list like below ------#
   ]
 
-  cluster_configs_map = { for idx, config in local.cluster_configs : config.name => config }
+  cluster_configs_map = { for idx, config in local.cluster_configs : idx => config }
 }
 
 module "ecs_cluster" {
   for_each = local.cluster_configs_map
-  source = "../modules/ECS_cluster" # Update this path to the actual path of your module
+  source = "../modules/ECS_cluster"
 
-  name = each.value.name
+  identifier = each.value.identifier
   cluster_configuration = each.value.cluster_configuration
   tags = each.value.tags
 }
 
-###-------------- Module outputs --------------###
-# Example
-# module.ecs_cluster["name-key"].sns_arn
-output "cluster_name" {
-  value = module.ecs_cluster[local.cluster_configs[0].name].cluster_name
+output "cluster_arn" {
+  value = module.ecs_cluster["0"].cluster_arn
 }
